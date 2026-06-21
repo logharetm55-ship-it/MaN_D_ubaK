@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react'
 
 export default defineConfig(({ mode }) => {
   const isReplit = !!process.env.REPLIT_DEV_DOMAIN
+  const isProduction = mode === 'production'
 
   return {
     plugins: [react()],
@@ -19,22 +20,23 @@ export default defineConfig(({ mode }) => {
             host: process.env.REPLIT_DEV_DOMAIN,
           }
         : true,
-      proxy: {
-        '/api': {
-          target: process.env.VITE_API_URL || 'http://localhost:8787',
-          changeOrigin: true,
-        },
-      },
+      proxy: isProduction
+        ? undefined
+        : {
+            '/api': {
+              target: 'http://localhost:8787',
+              changeOrigin: true,
+            },
+          },
     },
     build: {
       outDir: 'dist',
-      sourcemap: mode !== 'production',
+      sourcemap: false,
       rollupOptions: {
         output: {
           manualChunks: {
             vendor: ['react', 'react-dom', 'react-router-dom'],
             supabase: ['@supabase/supabase-js'],
-            clerk: ['@clerk/clerk-react'],
           },
         },
       },

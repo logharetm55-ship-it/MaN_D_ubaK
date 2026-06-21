@@ -51,52 +51,53 @@ cd mandoubak
 
 ### 2. تثبيت الـ Dependencies
 ```bash
-cd frontend && npm install
-cd ../backend && npm install
+npm install
 ```
 
 ### 3. إعداد المتغيرات البيئية
-
-**Frontend:**
 ```bash
 cp frontend/.env.example frontend/.env.local
 # عدّل القيم في frontend/.env.local
 ```
 
-**Backend:**
+### 4. تشغيل الـ Frontend
 ```bash
-cp .env.example backend/.env
-# عدّل القيم في backend/.env
-```
-
-### 4. تشغيل المشروع
-```bash
-# Frontend (port 5000)
 cd frontend && npm run dev
-
-# Backend (port 8787)
-cd backend && npm run dev
 ```
 
 ---
 
-## 🚀 النشر على الإنترنت
+## 🚀 النشر على Vercel
 
-### Frontend → Vercel
+### الخطوات:
 
-1. اربط الـ Repository بـ [Vercel](https://vercel.com)
-2. اضبط الـ Environment Variables التالية في لوحة Vercel:
+**1. ارفع الكود على GitHub**
+```bash
+git add .
+git commit -m "your message"
+git push origin main
+```
 
-| المتغير | القيمة |
-|---------|--------|
-| `VITE_CLERK_PUBLISHABLE_KEY` | من Clerk Dashboard |
-| `VITE_SUPABASE_URL` | من Supabase Project Settings |
-| `VITE_SUPABASE_ANON_KEY` | من Supabase Project Settings |
-| `VITE_API_URL` | رابط الـ Cloudflare Worker |
+**2. اربط المشروع بـ [Vercel](https://vercel.com)**
+- اختار الـ Repository من GitHub
+- **لا تغير أي إعداد في Framework/Root Directory** — الـ `vercel.json` بيضبط كل شيء تلقائياً
 
-> الـ `vercel.json` موجود في الـ Root ويضبط كل شيء تلقائياً.
+**3. أضف Environment Variables في Vercel Dashboard**
 
-### Backend → Cloudflare Workers
+اذهب إلى: Project Settings → Environment Variables وأضف:
+
+| Variable | القيمة | مصدرها |
+|----------|--------|---------|
+| `VITE_CLERK_PUBLISHABLE_KEY` | `pk_live_...` | [Clerk Dashboard](https://dashboard.clerk.com) |
+| `VITE_SUPABASE_URL` | `https://xxx.supabase.co` | Supabase → Project Settings → API |
+| `VITE_SUPABASE_ANON_KEY` | `eyJ...` | Supabase → Project Settings → API |
+| `VITE_API_URL` | `https://your-worker.workers.dev` | بعد نشر الـ backend |
+
+**4. اضغط Deploy** ✅
+
+---
+
+## ⚙️ النشر على Cloudflare Workers (البيكاند)
 
 ```bash
 cd backend
@@ -104,7 +105,7 @@ wrangler login
 wrangler deploy
 ```
 
-أضف الـ Secrets عبر:
+أضف الـ Secrets:
 ```bash
 wrangler secret put SUPABASE_URL
 wrangler secret put SUPABASE_SERVICE_ROLE_KEY
@@ -112,7 +113,9 @@ wrangler secret put CLERK_SECRET_KEY
 wrangler secret put JWT_SECRET
 ```
 
-### Database → Supabase
+---
+
+## 🗄️ إعداد قاعدة البيانات (Supabase)
 
 ```bash
 # تطبيق الـ Schema
@@ -138,8 +141,6 @@ npx prisma migrate deploy
 
 ---
 
-## 🔐 المتغيرات البيئية المطلوبة
+## 🔐 ملاحظة مهمة
 
-اطلع على `.env.example` و `frontend/.env.example` لقائمة كاملة.
-
-**لا ترفع أبداً ملف `.env` الحقيقي على GitHub.**
+**لا ترفع ملف `.env` على GitHub أبداً** — الـ `.gitignore` بيمنع ذلك تلقائياً.
